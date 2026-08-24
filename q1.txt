@@ -1,0 +1,259 @@
+1. wsl install command
+=> wsl --install
+
+2. version check
+=> wsl --version
+=> docker --version
+
+## check docker running or not
+=> docker run hello-world
+
+## run once before create container first time
+=> docker pull macio232/hadoop-pseudo-distributed-mode
+
+## create new container
+=>  docker run -p 9870:9870 -p 8088:8088 -it --name=myHadoop macio232/hadoop-pseudo-distributed-mode   // here myHadoop is container name
+
+=> docker container start -i  myHadoop  	[start container]
+=> docker stop myHadoop 	[for stop container]
+
+## check existing folder list
+=> hdfs dfs -ls /
+
+## create new folder (jodi sir bole tahole roll diye folder korbo nahole ai command kora lagbe na)
+=> hdfs dfs -mkdir -p /2112376111
+
+## create database and tables
+=> hive     // enter into hive
+=> quit      // quite from hive
+
+Question 1
+Create HospitalDB database and tables using Hive.
+
+1(a) Create HospitalDB Database and Tables
+
+# Create Database
+=>
+CREATE DATABASE HospitalDB;
+SHOW DATABASES;
+USE HospitalDB;
+SHOW TABLES;
+
+
+# Doctor Table (Not Partitioned) hive a table name small letter capital letter same bujhai
+=>
+CREATE TABLE doctor (
+    doctor_id BIGINT,
+    name VARCHAR(100),
+    specialization VARCHAR(100),
+    email VARCHAR(100)
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION '/HospitalDB/doctor';
+
+# Check structure:
+=>
+DESC doctor;
+DESCRIBE FORMATTED doctor;
+
+
+# Patient Table (Partitioned by department id)
+=>
+CREATE TABLE patient (
+    patient_id BIGINT,
+    name VARCHAR(100),
+    age INT
+)
+PARTITIONED BY (
+    department_id INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION '/HospitalDB/patient';
+
+
+# Visit Table (Partitioned by department id)
+=>>
+CREATE TABLE visit (
+    visit_id BIGINT,
+    patient_id BIGINT,
+    fee DECIMAL(10,2)
+)
+PARTITIONED BY (
+    department_id INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE
+LOCATION '/HospitalDB/visit';
+
+=> SHOW TABLES;
+
+1(b) CSV Data Insert
+
+# Hive theke ber hoye Docker/Linux terminal-a jawar jonno
+=> quit;
+=> ls
+#jodi test name a folder na dekhi tokhon test folder create korbo
+=> mkdir -p /test
+# /test folder check
+=> ls /test
+
+# new terminal a giye kaj korboCopy CSV files into Docker container
+=>
+docker cp "D:\database\Doctor.csv" myHadoop:/test/Doctor.csv
+
+docker cp "D:\database\Patient.csv" myHadoop:/test/Patient.csv
+
+docker cp "D:\database\Visit.csv" myHadoop:/test/Visit.csv
+
+
+# 1st terminal a asbo and Remove CSV header:
+=>
+sed -i '1d' /test/Doctor.csv
+sed -i '1d' /test/Patient.csv
+sed -i '1d' /test/Visit.csv
+
+#header file ache kina sure hoye nibo,, header file amader kaj a lagbe na tai sed diye delete korar por akhon check korbo
+=>
+head -n 5 /test/Doctor.csv
+head -n 5 /test/Patient.csv
+head -n 5 /test/Visit.csv
+
+# Hive shell-enter
+=> hive
+
+#Load Doctor Data:
+=>
+USE HospitalDB;
+=>
+LOAD DATA LOCAL INPATH '/test/Doctor.csv' INTO TABLE doctor;
+
+SELECT * FROM doctor LIMIT 5;
+
+SELECT COUNT(*) FROM doctor;
+
+
+#Enable dynamic partition:
+=>
+SET hive.exec.dynamic.partition = true;
+
+SET hive.exec.dynamic.partition.mode = nonstrict;
+
+# Patient Temporary Table
+=>
+CREATE TABLE patient_tmp (
+    patient_id BIGINT,
+    name VARCHAR(100),
+    age INT,
+    department_id INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+
+# Load and insert:
+
+LOAD DATA LOCAL INPATH '/test/Patient.csv' INTO TABLE patient_tmp;
+
+# Final insert-er age patient _tmp first 5 rows check kore nibo kon col a kon data ache
+=> 
+SELECT * FROM patient_tmp LIMIT 5;
+
+#  patient _tmp to final partitioned account table-data insert;  partitioned brach  col er ta last a thakbe
+=>
+INSERT OVERWRITE TABLE patient
+PARTITION (department_id)
+SELECT
+    patient_id,
+    name,
+    age,
+    department_id
+FROM patient_tmp;
+
+=>
+SHOW PARTITIONS patient;
+
+# Visit Temporary Table questions a deya col sequence onujayi likhbo
+=>
+CREATE TABLE visit_tmp (
+    visit_id BIGINT,
+    patient_id BIGINT,
+    department_id INT,
+    fee DECIMAL(10,2)
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ','
+STORED AS TEXTFILE;
+
+# Load and insert:
+=>
+LOAD DATA LOCAL INPATH '/test/Visit.csv' INTO TABLE visit_tmp;
+
+# department id diyye partition kora tai partion col ke last a rakha lagbe
+INSERT OVERWRITE TABLE visit
+PARTITION (department_id)
+SELECT
+    visit_id,
+    patient_id,
+    fee,
+    department_id
+FROM visit_tmp;
+
+
+# Delete temporary tables:
+=>
+DROP TABLE patient_tmp;
+
+DROP TABLE visit_tmp;
+
+SHOW TABLES;
+
+1(c) Add New Partition
+=>
+SHOW PARTITIONS patient;
+
+SHOW PARTITIONS visit;
+
+ALTER TABLE patient ADD PARTITION (department_id = 7);
+
+ALTER TABLE visit ADD PARTITION (department_id = 7);
+
+SHOW PARTITIONS patient;
+
+SHOW PARTITIONS visit;
+
+1(d) Drop Partition
+=>
+SHOW PARTITIONS patient;
+
+SHOW PARTITIONS visit;
+
+ALTER TABLE patient DROP PARTITION (department_id = 4);
+
+ALTER TABLE visit DROP PARTITION (department_id = 4);
+
+SHOW PARTITIONS patient;
+
+SHOW PARTITIONS visit;
+
+1(e) Display Total Number of Visits in Each Partition
+=>
+SELECT
+    department_id,
+    COUNT(*) AS visit_count
+FROM visit
+GROUP BY department_id
+ORDER BY department_id;
+
+
+EXTRA
+Ber howar jonno
+# Hive থেকে বের হও => quit;
+# Container shell থেকে বের হও => exit
+# Windows CMD/PowerShell-এ container stop করো => docker stop myHadoop 
+

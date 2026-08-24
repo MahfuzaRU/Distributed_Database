@@ -1,0 +1,1 @@
+MapReduce makes big data processing easy

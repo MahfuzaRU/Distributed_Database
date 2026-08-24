@@ -1,0 +1,175 @@
+question 1. LineLengthCount.java code er
+Input:
+
+Hello world
+I love Hadoop
+Java is easy
+Hadoop
+
+Word count:
+
+Hello world      → 2
+I love Hadoop    → 3
+Java is easy     → 3
+Hadoop           → 1
+
+Final output:
+
+1    1
+2    1
+3    2
+
+এখানে key = line-এর word count এবং value = ঐ word count-এর line-এর সংখ্যা।
+
+-----------------------------------------------------------------------------------------
+question 2. WordFrequency.java code er
+
+Example Input — SampleInput.txt
+Hello world
+I love Hadoop
+Hadoop is powerful
+Hello Hadoop
+Step 1: Mapper Output
+
+প্রতিটি word-এর জন্য (word, 1) emit করবে:
+
+Hello    1
+world    1
+
+I        1
+love     1
+Hadoop   1
+
+Hadoop   1
+is       1
+powerful 1
+
+Hello    1
+Hadoop   1
+
+Step 2: Reducer
+
+একই word-এর সব 1 যোগ করবে:
+
+Final Output:
+
+Hello    2
+Hadoop   3
+I        1
+love     1
+is       1
+powerful 1
+world    1
+
+সহজভাবে:
+WordFrequency → প্রতিটি word কতবার এসেছে তা count করে।
+
+এখানে Mapper = (word, 1), আর Reducer = একই word-এর 1গুলো যোগ করে total frequency বের করে।
+
+-------------------------------------------------------------------------------------------------
+question 3. WordLengthCount.java code er jonno same example er code WordLengthFrequency.java of
+
+হ্যাঁ, এই `WordLengthCount` code-টাও একইভাবে দেখলে **প্রতিটি word-এর length অনুযায়ী কতগুলো word আছে** সেটা বের করে।
+
+### Example Input — `SampleInput.txt`
+
+```text
+Hello world
+I love Hadoop
+Hadoop is powerful
+Hello Hadoop
+```
+
+### Step 1: প্রতিটি Word-এর Length
+
+```text
+Hello     → 5
+world     → 5
+
+I         → 1
+love      → 4
+Hadoop    → 6
+
+Hadoop    → 6
+is        → 2
+powerful  → 8
+
+Hello     → 5
+Hadoop    → 6
+```
+
+### Step 2: Mapper Output
+
+Mapper প্রতিটি word-এর জন্য:
+
+`(word_length, 1)`
+
+দেবে।
+
+```text
+5    1     ← Hello
+5    1     ← world
+
+1    1     ← I
+4    1     ← love
+6    1     ← Hadoop
+
+6    1     ← Hadoop
+2    1     ← is
+8    1     ← powerful
+
+5    1     ← Hello
+6    1     ← Hadoop
+```
+
+### Step 3: Reducer
+
+একই length-এর `1` গুলো যোগ করবে:
+
+```text
+1 → 1
+2 → 1
+4 → 1
+5 → 3
+6 → 3
+8 → 1
+```
+
+### Final Output
+
+```text
+1    1
+2    1
+4    1
+5    3
+6    3
+8    1
+```
+
+অর্থাৎ:
+
+* **1 letter-এর word = 1টি**
+* **2 letters-এর word = 1টি**
+* **4 letters-এর word = 1টি**
+* **5 letters-এর word = 3টি**
+* **6 letters-এর word = 3টি**
+* **8 letters-এর word = 1টি**
+
+
+**Note:** তোমার code-এ `word.length()` ব্যবহার করা হয়েছে, তাই punctuation থাকলে সেটাও length-এর মধ্যে count হবে। যেমন `Hello,` → length **6**।
+
+-----------------------------------------------------------------------------------------
+question 4: CharacterFrequency.javar code
+
+Input:
+
+hello
+
+Output:
+
+h    1
+e    1
+l    2
+o    1
+
+মূল কথা: CharacterFrequency → প্রতিটি character-এর frequency count করে।

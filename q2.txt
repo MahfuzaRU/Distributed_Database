@@ -1,0 +1,90 @@
+question ata
+Mapper:
+For each word, emit:
+(word, 1)
+
+Reducer:
+For each word, aggregate counts and output the top-3 most frequent words.
+
+first a desktop a akta folder a TopWorldCount.java and SampleInput.txt file khule nibo,,
+
+Step 1: Enter Hadoop Container
+docker start -i myhadoop
+or,
+docker exec -it myHadoop bash
+
+Step 2: Copy Java File and Input File
+
+# new terminal nibo mane 2nd terminal From Windows PowerShell(desktop location -> to hadoop location a korboCopy)
+
+docker cp "D:\database\TopWordCount.java" myHadoop:/root/
+
+docker cp "D:\database\SampleInput.txt" myHadoop:/root/
+
+Step 3: Go to Working Directory mane first terminal
+
+cd /root
+
+ls
+(show : TopWordCount.java
+SampleInput.txt)
+
+Step 4: Compile Java Program
+
+javac -classpath "$(hadoop classpath)" TopWordCount.java
+
+Generated files:
+
+TopWordCount.class
+TopWordCount$TokenizerMap.class
+TopWordCount$Combiner.class
+TopWordCount$Reduce.class
+
+Step 5: Create JAR File
+
+jar -cvf TopWordCount.jar TopWordCount*.class
+
+ls
+
+(Output:
+TopWordCount.jar)
+
+Step 6: Create HDFS Input Directory
+
+hdfs dfs -ls /
+
+hdfs dfs -rm -r /topwordinput
+
+hdfs dfs -mkdir /topwordinput
+
+Step 7: Upload Input File to HDFS
+
+hdfs dfs -put SampleInput.txt /topwordinput
+
+hdfs dfs -ls /topwordinput
+
+(Output:
+/topwordinput/SampleInput.txt)
+
+Step 8: Check Input Data
+
+hdfs dfs -cat /topwordinput/SampleInput.txt
+
+Step 9: Remove Previous Output Directory
+
+hdfs dfs -rm -r /topwordoutput
+
+Step 10: Run MapReduce Job
+
+hadoop jar TopWordCount.jar TopWordCount /topwordinput /topwordoutput
+
+Step 11: Check Output
+hdfs dfs -ls /topwordoutput
+
+hdfs dfs -cat /topwordoutput/part-00000
+
+Final Output:
+
+banana 4
+apple 3
+orange 3
